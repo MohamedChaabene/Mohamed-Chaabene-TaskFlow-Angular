@@ -1,0 +1,9 @@
+<div class="mt-4">
+  <h4 class="mb-2 flex items-center justify-between text-sm font-semibold text-gray-700">
+    <span>{{ projectName() }}</span>
+    <span class="rounded-full bg-gray-200 px-2 py-0.5 text-xs">
+      {{ tasks().length }} tâche(s)
+    </span>
+  </h4>
+  <app-task-list [tasks]="tasks()" [showAssignee]="false" [canChangeStatus]="false" [canDelete]="false" />
+</div>

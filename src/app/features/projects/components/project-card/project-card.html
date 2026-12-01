@@ -1,0 +1,73 @@
+<article class="rounded-lg bg-white p-6 shadow-lg" appHighlight="#e0f2fe">
+  <div class="flex items-start justify-between gap-3">
+    <h2 class="text-xl font-semibold text-gray-900">{{ project().name | uppercase }}</h2>
+    <span class="shrink-0 whitespace-nowrap rounded-full px-3 py-1 text-xs font-semibold" [class]="statusClass()">
+      {{project().status }}
+    </span>
+  </div>
+
+  <p class="mt-2 text-gray-600">{{ project().description }}</p>
+
+  <dl class="mt-3 grid grid-cols-2 gap-2 text-sm">
+    <div>
+      <dt class="text-gray-500">Début</dt>
+      <dd class="font-medium text-gray-900">{{ project().startDate | date: 'dd MMMM yyyy' }}</dd>
+    </div>
+    <div>
+      <dt class="text-gray-500">Budget</dt>
+      <dd class="font-medium text-gray-900">{{ project().budget | currency: 'TND' : 'code' : '1.2-2' }}</dd>
+    </div>
+    @if (project().tasks.length > 0) {
+    <div>
+      <dt class="text-gray-500">Réalisation</dt>
+      <dd class="font-medium text-gray-900">
+        {{ doneCount() }} / {{ project().tasks.length }} terminées
+        ({{ completionRate() | percent: '1.0-0' }})</dd>
+    </div>
+    <div>
+      <dt class="text-gray-500">Coût moyen / tâche</dt>
+      <dd class="font-medium text-gray-900">{{ averageCost() | number: '1.0-0' }}</dd>
+    </div>
+    }
+  </dl>
+
+  @if (project().tasks.length > 0) {
+  <div class="mt-3 h-2 w-full rounded-full bg-gray-200">
+    <div class="h-2 rounded-full" [ngStyle]="{ width: progressPercent() + '%', 'background-color': barColor }">
+    </div>
+  </div>
+  }
+
+  @if (project().tasks.length === 0) {
+  <p class="mt-2 text-xs font-medium text-gray-500">Aucune tâche pour le moment</p>
+  } @else if (completionRate() === 1) {
+  <p class="mt-2 text-xs font-medium text-green-700">Projet terminé</p>
+  } @else if (completionRate() > 0) {
+  <p class="mt-2 text-xs font-medium text-blue-700">En progression</p>
+  } @else {
+  <p class="mt-2 text-xs font-medium text-yellow-700">Pas encore démarré</p>
+  }
+
+  <div class="mt-3 flex flex-wrap gap-2 text-xs">
+    @for (entry of priorityCounts() | keyvalue; track entry.key) {
+    <span class="rounded bg-gray-100 px-2 py-1 text-gray-700">{{ entry.key }} : {{ entry.value }}</span>
+    }
+  </div>
+
+  <h3 class="mb-2 mt-4 text-sm font-semibold uppercase tracking-wide text-gray-500">
+    Tâches
+  </h3>
+  <app-task-list [tasks]="filteredTasks() | slice: 0 : 3"
+                 (taskStatusChange)="onTaskStatusChange($event)"
+                 (taskDelete)="onTaskDelete($event)" />
+
+  <button type="button" class="mt-4 rounded bg-blue-600 px-4 py-2 text-white transition
+                 hover:bg-blue-700" (click)="selectProject()">
+    Sélectionner
+  </button>
+  
+  <button type="button" class="ml-2 mt-4 rounded bg-red-600 px-4 py-2 text-white transition
+                 hover:bg-red-700" (click)="onProjectDelete()">
+    Supprimer le projet
+  </button>
+</article>

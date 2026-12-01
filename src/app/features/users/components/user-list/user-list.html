@@ -1,0 +1,16 @@
+<section class="container mx-auto p-6">
+  <h1 class="mb-6 text-center text-3xl font-bold text-blue-600">Utilisateurs</h1>
+
+  <input type="text" placeholder="Rechercher un utilisateur..." [(ngModel)]="searchTerm" class="mx-auto mb-6 block w-full max-w-md rounded border border-gray-300
+    bg-white px-4 py-2 shadow-sm focus:border-blue-500 focus:outline-none" />
+
+  @if (filteredUsers().length === 0) {
+  <app-empty-state message="Aucun utilisateur trouvé." icon="🔍" />
+  }
+
+  <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+    @for (user of filteredUsers(); track user.id) {
+    <app-user-card [user]="user" [projects]="projects()" />
+    }
+  </div>
+</section>

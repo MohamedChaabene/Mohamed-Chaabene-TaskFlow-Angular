@@ -1,0 +1,10 @@
+<div class="inline-flex overflow-hidden rounded-lg border border-gray-300 shadow-sm" role="group">
+  <button type="button" class="px-4 py-2 text-sm font-medium transition"
+          [class]="buttonClass('tasks')" (click)="select('tasks')">
+    Par tâche
+  </button>
+  <button type="button" class="px-4 py-2 text-sm font-medium transition"
+          [class]="buttonClass('users')" (click)="select('users')">
+    Par user
+  </button>
+</div>
