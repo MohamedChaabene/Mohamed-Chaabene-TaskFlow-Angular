@@ -1,11 +1,12 @@
 <main class="min-h-screen bg-gray-100">
+  <app-header />
   <div class="flex justify-center pt-6">
     <app-view-toggle [view]="view()" (viewChange)="view.set($event)" />
   </div>
 
   @if (view() === 'tasks') {
-    <app-project-list />
+  <app-project-list />
   } @else {
-    <app-user-list />
+  <app-user-list />
   }
 </main>

@@ -2,11 +2,12 @@ import {
   CurrencyPipe, DatePipe, DecimalPipe, KeyValuePipe,
   NgStyle, PercentPipe, SlicePipe, UpperCasePipe
 } from '@angular/common';
-import { Component, computed, input, output } from '@angular/core';
+import { Component, computed, inject, input, output } from '@angular/core';
 import { Project, ProjectStatus } from '../../models/project.model';
 import { ProjectTaskDelete, ProjectTaskStatusChange, TaskFilter, TaskPriority, TaskStatusChange } from '../../models/task.model';
 import { TaskList } from '../task-list/task-list';
 import { HighlightDirective } from '../../../../shared/directives/highlight.directive';
+import { FavoritesService } from '../../../../core/services/favorites.service';
 
 @Component({
   selector: 'app-project-card',
@@ -18,6 +19,8 @@ import { HighlightDirective } from '../../../../shared/directives/highlight.dire
   styleUrl: './project-card.css'
 })
 export class ProjectCard {
+  private readonly favorites = inject(FavoritesService);
+
   project = input.required<Project>();
   projectSelected = output<Project>();
 
@@ -25,6 +28,7 @@ export class ProjectCard {
   taskDelete = output<ProjectTaskDelete>();
   projectDelete = output<number>();
   statusFilter = input<TaskFilter>('Tous');
+  isFavorite = computed(() => this.favorites.isFavorite(this.project().id));
 
   // Bonus: tasks shown after the status filter (counters still use all tasks).
   filteredTasks = computed(() => {
@@ -93,5 +97,10 @@ export class ProjectCard {
 
   onProjectDelete(): void {
     this.projectDelete.emit(this.project().id);
+  }
+  
+  toggleFavorite(event: Event): void {
+    event.stopPropagation(); // safety: the click must not reach anything around the button
+    this.favorites.toggle(this.project().id);
   }
 }

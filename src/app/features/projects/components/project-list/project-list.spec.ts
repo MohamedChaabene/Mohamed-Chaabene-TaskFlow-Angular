@@ -2,13 +2,20 @@ import { TestBed } from '@angular/core/testing';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { PROJECTS } from '../../data/projects.data';
 import { ProjectList } from './project-list';
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 
 describe('ProjectList', () => {
   let list: ProjectList;
 
   beforeEach(async () => {
-    await TestBed.configureTestingModule({ imports: [ProjectList] }).compileComponents();
+    await TestBed.configureTestingModule({
+      imports: [ProjectList],
+      providers: [provideHttpClient(), provideHttpClientTesting()]
+    }).compileComponents();
     list = TestBed.createComponent(ProjectList).componentInstance;
+    // The service now loads the data over HTTP: the test answers the request with the former data.
+    TestBed.inject(HttpTestingController).expectOne('http://localhost:3000/projects').flush(PROJECTS);
   });
 
   it('met à jour la tâche sans modifier les objets d’origine', () => {
@@ -33,7 +40,7 @@ describe('ProjectList', () => {
     list.projects().forEach((project, index) => expect(project).toBe(before[index]));
   });
 
-  
+
   it('supprime la tâche sans modifier les objets d’origine', () => {
     const before = list.projects();
     const oldProject = before.find(project => project.id === 2)!;

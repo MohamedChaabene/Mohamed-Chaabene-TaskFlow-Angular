@@ -4,7 +4,11 @@
   <input type="text" placeholder="Rechercher un utilisateur..." [(ngModel)]="searchTerm" class="mx-auto mb-6 block w-full max-w-md rounded border border-gray-300
     bg-white px-4 py-2 shadow-sm focus:border-blue-500 focus:outline-none" />
 
-  @if (filteredUsers().length === 0) {
+  @if (loading()) {
+  <p class="text-center text-gray-500">Chargement...</p>
+  } @else if (error()) {
+  <p class="text-center text-red-600">{{ error() }}</p>
+  } @else if (filteredUsers().length === 0) {
   <app-empty-state message="Aucun utilisateur trouvé." icon="🔍" />
   }
 

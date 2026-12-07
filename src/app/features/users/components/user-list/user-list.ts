@@ -3,7 +3,6 @@ import { FormsModule } from '@angular/forms';
 import { ProjectService } from '../../../../core/services/project.service';
 import { UserService } from '../../../../core/services/user.service';
 import { EmptyState } from '../../../../shared/components/empty-state/empty-state';
-import { User } from '../../models/user.model';
 import { UserCard } from '../user-card/user-card';
 
 @Component({
@@ -16,10 +15,14 @@ export class UserList {
   private readonly userService = inject(UserService);
   private readonly projectService = inject(ProjectService);
 
-  users = signal<User[]>([]);
-  // Same shared signal as ProjectList: no copy, no synchronisation code.
+  // Both lists are read from the services' shared signals.
+  users = this.userService.users;
   projects = this.projectService.projects;
   searchTerm = signal('');
+
+  // Each service has its own loading / error signals.
+  loading = computed(() => this.userService.loading() || this.projectService.loading());
+  error = computed(() => this.userService.error() ?? this.projectService.error());
 
   filteredUsers = computed(() => {
     const term = this.searchTerm().trim().toLowerCase();
@@ -27,9 +30,7 @@ export class UserList {
   });
 
   constructor() {
-    this.userService.getUsers().subscribe(users => {
-      this.users.set(users);
-    });
+    this.userService.getUsers().subscribe();
     this.projectService.getProjects().subscribe();
   }
 }

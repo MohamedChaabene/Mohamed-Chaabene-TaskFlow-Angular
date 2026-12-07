@@ -4,6 +4,8 @@ import { TODAY } from '../../../../shared/tokens/today.token';
 import { Project } from '../../models/project.model';
 import { ProjectTaskStatusChange, Task, TaskStatus } from '../../models/task.model';
 import { ProjectCard } from './project-card';
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
 
 function makeProject(statuses: TaskStatus[]): Project {
   const tasks = statuses.map((status, index): Task => ({
@@ -29,7 +31,11 @@ describe('ProjectCard', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [ProjectCard],
-      providers: [{ provide: TODAY, useValue: () => new Date(2026, 9, 7) }]
+      providers: [
+        { provide: TODAY, useValue: () => new Date(2026, 9, 7) },
+        provideHttpClient(),
+        provideHttpClientTesting()
+      ]
     }).compileComponents();
   });
 
@@ -59,7 +65,7 @@ describe('ProjectCard', () => {
     expect(received).toEqual([{ projectId: 7, taskId: 1, status: 'Terminé' }]);
   });
 
-  
+
   it('filtre les tâches affichées selon le statut', () => {
     const fixture = TestBed.createComponent(ProjectCard);
     fixture.componentRef.setInput('project', makeProject(['Terminé', 'En cours', 'En attente']));
@@ -76,5 +82,16 @@ describe('ProjectCard', () => {
     card.taskDelete.subscribe(change => received.push(change));
     card.onTaskDelete(1);
     expect(received).toEqual([{ projectId: 7, taskId: 1 }]);
+  });
+
+  it('affiche ☆ puis ★ après un clic sur le bouton favori', () => {
+    const fixture = TestBed.createComponent(ProjectCard);
+    fixture.componentRef.setInput('project', makeProject(['Terminé']));
+    fixture.detectChanges();
+    const button = (fixture.nativeElement as HTMLElement).querySelector('button[aria-label*="favoris"]') as HTMLButtonElement;
+    expect(button.textContent).toContain('☆');
+    button.click();
+    fixture.detectChanges();
+    expect(button.textContent).toContain('★');
   });
 });
